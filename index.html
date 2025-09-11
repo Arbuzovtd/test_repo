@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Консультации Зарины Латыповой</title>
+    <meta name="description" content="Онлайн-консультации по тревоге, депрессии и сну. Запись и оплата на сайте" />
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { inter: ['Inter','ui-sans-serif','system-ui'] }
+          }
+        }
+      }
+    </script>
+    <!-- React (UMD) + Babel for on-the-fly JSX transform -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useEffect, useRef, useState } = React;
+
+      function LandingZarinaLatypova() {
+        const [bookingOpen, setBookingOpen] = useState(false);
+        const [paymentOpen, setPaymentOpen] = useState(false);
+        const [diplomasOpen, setDiplomasOpen] = useState(false);
+        const [legalOpen, setLegalOpen] = useState({ type: null });
+        const [toast, setToast] = useState("");
+
+        const modalRef = useRef(null);
+        useEffect(() => {
+          function onKey(e) { if (e.key === "Escape") closeAllModals(); }
+          document.addEventListener("keydown", onKey);
+          return () => document.removeEventListener("keydown", onKey);
+        }, []);
+
+        useEffect(() => {
+          if (bookingOpen || paymentOpen || diplomasOpen || legalOpen.type) {
+            setTimeout(() => modalRef.current?.querySelector("button, [href], input, select, textarea")?.focus(), 0);
+            document.body.style.overflow = "hidden";
+          } else {
+            document.body.style.overflow = "";
+          }
+        }, [bookingOpen, paymentOpen, diplomasOpen, legalOpen]);
+
+        function closeAllModals() {
+          setBookingOpen(false);
+          setPaymentOpen(false);
+          setDiplomasOpen(false);
+          setLegalOpen({ type: null });
+        }
+
+        function track(event, payload = {}) { console.log("analytics:", event, payload); }
+
+        const themeVars = {
+          "--c-primary": "#2E7D6B",
+          "--c-secondary": "#F2F6F5",
+          "--c-accent": "#D6A45E",
+          "--c-text": "#1A1A1A",
+          "--c-text-2": "#4F5B5B",
+        };
+
+        return (
+          <div style={themeVars} className="font-inter text-[var(--c-text)] bg-white">
+            <SkipLink />
+            <Header onPrimaryCta={() => { setBookingOpen(true); track("click_header_cta"); }} />
+            <main id="main">
+              <Hero onBook={() => { setBookingOpen(true); track("click_hero_cta"); }} onContact={() => { alert("Чат-заглушка: напишите на e-mail из раздела Контакты"); }} />
+              <ProblemsGrid />
+              <About onOpenDiplomas={() => setDiplomasOpen(true)} />
+              <Offer onOpenPayment={() => { setPaymentOpen(true); track("open_payment"); }} />
+              <BookingRules />
+              <Testimonials />
+              <FAQ />
+              <CtaBand onBook={() => { setBookingOpen(true); }} />
+              <Contacts onOpenDiplomas={() => setDiplomasOpen(true)} />
+              <LegalSection onOpen={(type) => setLegalOpen({ type })} />
+            </main>
+            <Footer onOpenLegal={(type) => setLegalOpen({ type })} />
+
+            {bookingOpen && (
+              <Modal title="Запись на консультацию" onClose={closeAllModals} modalRef={modalRef}>
+                <BookingModal onSuccess={() => { setToast("Заявка отправлена. Проверяйте e-mail"); closeAllModals(); }} />
+              </Modal>
+            )}
+            {paymentOpen && (
+              <Modal title="Оплата консультации" onClose={closeAllModals} modalRef={modalRef}>
+                <PaymentModal onSuccess={() => { setToast("Оплата принята. Ссылка на звонок отправлена на e-mail"); closeAllModals(); }} />
+              </Modal>
+            )}
+            {diplomasOpen && (
+              <Modal title="Дипломы и свидетельства" onClose={closeAllModals} modalRef={modalRef}>
+                <DiplomasPlaceholder />
+              </Modal>
+            )}
+            {legalOpen.type && (
+              <Modal title={legalOpen.type === "offer" ? "Пользовательское соглашение и оферта" : "Политика конфиденциальности"} onClose={closeAllModals} modalRef={modalRef}>
+                {legalOpen.type === "offer" ? <OfferTextPlaceholder /> : <PrivacyTextPlaceholder />}
+              </Modal>
+            )}
+
+            {toast && (
+              <div role="status" aria-live="polite" className="fixed left-1/2 -translate-x-1/2 bottom-6 z-50 bg-[var(--c-primary)] text-white px-4 py-2 rounded-xl shadow-lg">
+                <div className="flex items-center gap-3">
+                  <span>{toast}</span>
+                  <button className="underline decoration-white/60" onClick={() => setToast("")}>Закрыть</button>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      function SkipLink() { return (<a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 bg-black text-white px-3 py-2 rounded">Перейти к основному содержанию</a>); }
+
+      function Header({ onPrimaryCta }) {
+        const nav = [
+          { label: "Главная", href: "#home" },
+          { label: "Формат и цена", href: "#offer" },
+          { label: "Запись", href: "#booking" },
+          { label: "FAQ", href: "#faq" },
+          { label: "Контакты", href: "#contacts" },
+        ];
+        return (
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/5" role="banner">
+            <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+              <a href="#home" className="flex items-center gap-2" aria-label="На главную">
+                <div className="w-8 h-8 rounded-full" style={{ background: "var(--c-primary)" }} aria-hidden="true" />
+                <span className="font-semibold tracking-tight" style={{ color: "var(--c-text)" }}>Зарина Латыпова</span>
+              </a>
+              <nav aria-label="Основная навигация" className="hidden md:flex items-center gap-6">
+                {nav.map((i) => (
+                  <a key={i.label} href={i.href} className="text-sm text-[var(--c-text-2)] hover:text-[var(--c-text)] focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2 rounded px-1">
+                    {i.label}
+                  </a>
+                ))}
+              </nav>
+              <button onClick={onPrimaryCta} className="hidden md:inline-flex text-sm font-medium bg-[var(--c-primary)] text-white px-4 py-2 rounded-xl shadow focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
+                Записаться
+              </button>
+            </div>
+          </header>
+        );
+      }
+
+      function Hero({ onBook, onContact }) {
+        return (
+          <section id="home" aria-labelledby="hero-title" className="bg-[var(--c-secondary)]">
+            <div className="max-w-6xl mx-auto px-4 py-16 grid md:grid-cols-2 gap-10 items-center">
+              <div>
+                <h1 id="hero-title" className="text-3xl md:text-5xl font-semibold tracking-tight text-[var(--c-text)]">Онлайн-консультации по тревоге, депрессии и сну</h1>
+                <p className="mt-4 text-lg text-[var(--c-text-2)]">Разберем ваш запрос за 60 минут и дадим понятные рекомендации</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button onClick={onBook} className="inline-flex items-center justify-center bg-[var(--c-primary)] text-white px-5 py-3 rounded-xl shadow focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
+                    Записаться на консультацию
+                  </button>
+                  <button onClick={onContact} className="inline-flex items-center justify-center border border-[var(--c-primary)] text-[var(--c-primary)] px-5 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
+                    Задать вопрос в чате
+                  </button>
+                </div>
+                <ul className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Доверие">
+                  {["Конфиденциально","Онлайн в удобное время","Предоплата и моментальное бронирование"].map((t) => (
+                    <li key={t} className="flex items-center gap-2 text-sm text-[var(--c-text-2)]">
+                      <span className="w-2 h-2 rounded-full" style={{ background: "var(--c-accent)" }} aria-hidden="true" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="relative">
+                <div className="aspect-[4/3] w-full rounded-2xl bg-white shadow border border-black/5 flex items-center justify-center">
+                  <span className="text-[var(--c-text-2)]">Фото специалиста (placeholder)</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function ProblemsGrid() {
+        const items = [
+          { title: "Тревога и стресс", desc: "Технические приемы снижения напряжения и плана дня" },
+          { title: "Депрессивные состояния", desc: "Разбор симптомов и план восстановления активности" },
+          { title: "Панические атаки", desc: "Пошаговый протокол самопомощи и триггеры" },
+          { title: "Нарушения сна", desc: "Гигиена сна, режим и индивидуальные рекомендации" },
+          { title: "Головная боль", desc: "Дневник симптомов, триггеры, маршрут к специалистам" },
+          { title: "Снижение памяти, астения", desc: "Упражнения на внимание и энерго-режим" },
+        ];
+        return (
+          <section aria-labelledby="problems-title">
+            <div className="max-w-6xl mx-auto px-4 py-14">
+              <h2 id="problems-title" className="text-2xl md:text-3xl font-semibold">С чем работаю</h2>
+              <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {items.map((i) => (
+                  <article key={i.title} className="rounded-2xl border border-black/5 p-5 bg-white shadow-sm">
+                    <h3 className="font-semibold text-lg">{i.title}</h3>
+                    <p className="mt-2 text-[var(--c-text-2)] text-sm">{i.desc}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function About({ onOpenDiplomas }) {
+        return (
+          <section aria-labelledby="about-title" className="bg-[var(--c-secondary)]">
+            <div className="max-w-6xl mx-auto px-4 py-14 grid md:grid-cols-[1fr,2fr] gap-10 items-center">
+              <div className="aspect-square rounded-2xl bg-white border border-black/5 shadow flex items-center justify-center">
+                <span className="text-[var(--c-text-2)]">Фото (placeholder)</span>
+              </div>
+              <div>
+                <h2 id="about-title" className="text-2xl md:text-3xl font-semibold">О специалисте</h2>
+                <ul className="mt-4 space-y-2 text-[var(--c-text-2)]">
+                  <li>Практика работы со стрессом и сном</li>
+                  <li>Простой язык и прикладные инструменты</li>
+                  <li>Онлайн-формат: видео или аудио</li>
+                </ul>
+                <button onClick={onOpenDiplomas} className="mt-6 inline-flex items-center gap-2 text-sm text-[var(--c-primary)] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2 rounded px-1">
+                  Дипломы и свидетельства
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function Offer({ onOpenPayment }) {
+        return (
+          <section id="offer" aria-labelledby="offer-title">
+            <div className="max-w-6xl mx-auto px-4 py-14">
+              <h2 id="offer-title" className="text-2xl md:text-3xl font-semibold">Формат и цена</h2>
+              <div className="mt-6 grid md:grid-cols-2 gap-6">
+                <article className="rounded-2xl border border-black/5 p-6 bg-white shadow-sm">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="text-xl font-semibold">Онлайн-консультация</h3>
+                    <span className="inline-flex items-center rounded-full px-2 py-1 text-xs bg-[var(--c-secondary)] text-[var(--c-text-2)]">60 минут</span>
+                  </div>
+                  <ul className="mt-4 space-y-2 text-[var(--c-text-2)]">
+                    <li>Разбор запроса и факторов</li>
+                    <li>Рекомендации и план на 1–2 недели</li>
+                    <li>Письменные итоги на e-mail</li>
+                  </ul>
+                  <div className="mt-5 flex items-center justify-between">
+                    <div>
+                      <div className="text-sm text-[var(--c-text-2)]">Цена</div>
+                      <div className="text-2xl font-semibold">Указать сумму</div>
+                    </div>
+                    <button onClick={onOpenPayment} className="inline-flex bg-[var(--c-primary)] text-white px-5 py-3 rounded-xl shadow focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
+                      Оплатить и записаться
+                    </button>
+                  </div>
+                  <p className="mt-4 text-xs text-[var(--c-text-2)]">Это экспертное мнение и рекомендации. Не является медицинской услугой и не заменяет визит в медорганизацию</p>
+                </article>
+                <aside className="rounded-2xl border border-black/5 p-6 bg-[var(--c-secondary)]">
+                  <h4 className="font-semibold">Интеграции (заглушка)</h4>
+                  <ul className="mt-2 text-sm text-[var(--c-text-2)] list-disc ms-5">
+                    <li>Календарь: Calendly или Cal.com</li>
+                    <li>Оплата: ЮKassa / CloudPayments / Stripe</li>
+                  </ul>
+                  <p className="mt-2 text-sm text-[var(--c-text-2)]">Подключение сервисов планируется на этапе интеграции</p>
+                </aside>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function BookingRules() {
+        return (
+          <section id="booking" aria-labelledby="booking-title" className="bg-[var(--c-secondary)]">
+            <div className="max-w-6xl mx-auto px-4 py-14">
+              <h2 id="booking-title" className="text-2xl md:text-3xl font-semibold">Запись и оплата</h2>
+              <div className="mt-6 grid md:grid-cols-2 gap-6">
+                <div className="rounded-2xl border border-black/5 p-6 bg-white">
+                  <h3 className="font-semibold">Правила бронирования</h3>
+                  <ul className="mt-3 space-y-2 text-[var(--c-text-2)] text-sm">
+                    <li>Предоплата обязательна</li>
+                    <li>Отмена не позднее чем за 24 часа</li>
+                    <li>При невыходе на связь в течение 60 минут услуга считается оказанной</li>
+                    <li>Ссылка на видеосвязь приходит на e-mail после оплаты</li>
+                  </ul>
+                </div>
+                <div className="rounded-2xl border border-black/5 p-6 bg-white">
+                  <h3 className="font-semibold">Виджет записи (заглушка)</h3>
+                  <div className="mt-3 aspect-[4/3] rounded-xl border border-dashed grid place-items-center text-[var(--c-text-2)]">Календарь появится здесь</div>
+                  <button className="mt-4 inline-flex border border-[var(--c-primary)] text-[var(--c-primary)] px-4 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">Выбрать время</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function Testimonials() {
+        return (
+          <section aria-labelledby="testimonials-title">
+            <div className="max-w-6xl mx-auto px-4 py-14">
+              <h2 id="testimonials-title" className="text-2xl md:text-3xl font-semibold">Отзывы</h2>
+              <div className="mt-6 grid md:grid-cols-3 gap-4">
+                {[1,2,3].map((n) => (
+                  <figure key={n} className="rounded-2xl border border-black/5 p-5 bg-white shadow-sm">
+                    <blockquote className="text-[var(--c-text-2)] text-sm">Здесь будет отзыв клиента. Коротко и по делу</blockquote>
+                    <figcaption className="mt-3 text-sm font-medium">Имя скрыто</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function FAQ() {
+        const items = [
+          { q: "Это диагностика и лечение", a: "Нет. Это разбор ситуации и рекомендации. При необходимости вы получите маршрут к профильному врачу" },
+          { q: "Нужна ли предоплата", a: "Да. Бронирование времени происходит только после оплаты" },
+          { q: "Как проходит сессия", a: "Онлайн-формат. Видеозвонок или аудио по согласованию. Итоги и рекомендации направляются на e-mail" },
+          { q: "Можно отменить запись", a: "Да, не позднее чем за 24 часа до начала. Иначе бронь не возвращается" },
+        ];
+        return (
+          <section id="faq" aria-labelledby="faq-title" className="bg-[var(--c-secondary)]">
+            <div className="max-w-6xl mx_auto px-4 py-14">
+              <h2 id="faq-title" className="text-2xl md:text-3xl font-semibold">Частые вопросы</h2>
+              <div className="mt-6 divide-y border border-black/5 rounded-2xl bg-white">
+                {items.map((it, idx) => (
+                  <details key={idx} className="group p-5">
+                    <summary className="flex items-center justify-between cursor-pointer list-none">
+                      <span className="font-medium">{it.q}</span>
+                      <span aria-hidden className="transition group-open:rotate-180">▾</span>
+                    </summary>
+                    <p className="mt-3 text-[var(--c-text-2)] text-sm">{it.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function CtaBand({ onBook }) {
+        return (
+          <section aria-labelledby="cta-title">
+            <div className="max-w-6xl mx_auto px-4 py-12">
+              <div className="rounded-2xl bg-[var(--c-primary)] text-white p-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                  <h2 id="cta-title" className="text-xl md:text-2xl font-semibold">Готовы начать</h2>
+                  <p className="text-white/90 mt-1">Выберите время в календаре. Оплата займет меньше минуты</p>
+                </div>
+                <button onClick={onBook} className="inline-flex bg-white text-[var(--c-primary)] px-5 py-3 rounded-xl shadow focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[var(--c-primary)]">
+                  Выбрать время
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function Contacts({ onOpenDiplomas }) {
+        return (
+          <section id="contacts" aria-labelledby="contacts-title" className="bg-[var(--c-secondary)]">
+            <div className="max-w-6xl mx-auto px-4 py-14">
+              <h2 id="contacts-title" className="text-2xl md:text-3xl font-semibold">Контакты</h2>
+              <div className="mt-6 grid md:grid-cols-2 gap-6">
+                <div className="rounded-2xl border border-black/5 p-6 bg-white">
+                  <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-3 text-sm">
+                    <dt className="text-[var(--c-text-2)]">E-mail</dt>
+                    <dd><a href="mailto:example@mail.com" className="text-[var(--c-primary)] underline">указать@почту.ру</a></dd>
+                    <dt className="text-[var(--c-text-2)]">Телефон</dt>
+                    <dd><a href="tel:+79999999999" className="text-[var(--c-primary)] underline">+7 (999) 999-99-99</a></dd>
+                  </dl>
+                  <button onClick={onOpenDiplomas} className="mt-4 text-sm text-[var(--c-primary)] underline">Дипломы и свидетельства</button>
+                </div>
+                <div className="rounded-2xl border border-black/5 p-6 bg-white">
+                  <h3 className="font-semibold">Реквизиты (заглушка)</h3>
+                  <ul className="mt-2 text-sm text-[var(--c-text-2)] list-disc ms-5">
+                    <li>ИП Фамилия Имя Отчество</li>
+                    <li>ИНН 000000000000</li>
+                    <li>ОГРНИП 000000000000000</li>
+                    <li>Банк, БИК, Р/с</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function LegalSection({ onOpen }) {
+        return (
+          <section aria-labelledby="legal-title">
+            <div className="max-w-6xl mx_auto px-4 py-8">
+              <h2 id="legal-title" className="sr-only">Юридические документы</h2>
+              <div className="flex flex-wrap gap-4">
+                <button onClick={() => onOpen("offer")} className="text-sm text-[var(--c-primary)] underline">Пользовательское соглашение и оферта</button>
+                <button onClick={() => onOpen("privacy")} className="text-sm text-[var(--c-primary)] underline">Политика конфиденциальности</button>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      function Footer({ onOpenLegal }) {
+        return (
+          <footer className="border-t border-black/5">
+            <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="text-sm text-[var(--c-text-2)]">© {new Date().getFullYear()} Зарина Латыпова</div>
+              <nav className="flex items-center gap-4 text-sm">
+                <a href="#contacts" className="hover:underline">Контакты</a>
+                <button onClick={() => onOpenLegal("offer")} className="hover:underline">Оферта</button>
+                <button onClick={() => onOpenLegal("privacy")} className="hover:underline">Политика конфиденциальности</button>
+              </nav>
+            </div>
+          </footer>
+        );
+      }
+
+      function Modal({ title, children, onClose, modalRef }) {
+        return (
+          <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true"></div>
+            <div ref={modalRef} className="relative w-full max-w-lg rounded-2xl bg-white shadow-lg border border-black/10 p-6">
+              <div className="flex items-start justify-between gap-4">
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <button onClick={onClose} aria-label="Закрыть модальное окно" className="text-[var(--c-text-2)] hover:text-[var(--c-text)]">✕</button>
+              </div>
+              <div className="mt-4">{children}</div>
+            </div>
+          </div>
+        );
+      }
+
+      function BookingModal({ onSuccess }) {
+        const [loading, setLoading] = React.useState(false);
+        function submit(e) {
+          e.preventDefault();
+          setLoading(true);
+          setTimeout(() => { setLoading(false); onSuccess(); }, 800);
+        }
+        return (
+          <form onSubmit={submit} className="space-y-4" aria-label="Форма записи">
+            <label className="block text-sm">Ваш e-mail
+              <input required type="email" className="mt-1 w-full border rounded-xl px-3 py-2" placeholder="you@example.com" />
+            </label>
+            <label className="block text-sm">Ваше имя
+              <input required type="text" className="mt-1 w-full border rounded-xl px-3 py-2" placeholder="Иван" />
+            </label>
+            <label className="block text-sm">Удобное время
+              <input required type="datetime-local" className="mt-1 w-full border rounded-xl px-3 py-2" />
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input required type="checkbox" />
+              <span>Согласен с офертой и политикой</span>
+            </label>
+            <button disabled={loading} type="submit" className="w-full inline-flex justify-center bg-[var(--c-primary)] text-white px-5 py-3 rounded-xl shadow">
+              {loading ? "Отправка..." : "Отправить заявку"}
+            </button>
+          </form>
+        );
+      }
+
+      function PaymentModal({ onSuccess }) {
+        const [loading, setLoading] = React.useState(false);
+        function pay(e) {
+          e.preventDefault();
+          setLoading(true);
+          setTimeout(() => { setLoading(false); onSuccess(); }, 1000);
+        }
+        return (
+          <form onSubmit={pay} className="space-y-4" aria-label="Форма оплаты">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-sm col-span-2">Сумма к оплате
+                <input type="text" className="mt-1 w-full border rounded-xl px-3 py-2" defaultValue="Указать сумму" readOnly />
+              </label>
+              <label className="block text-sm col-span-2">E-mail для чека
+                <input required type="email" className="mt-1 w-full border rounded-xl px-3 py-2" placeholder="you@example.com" />
+              </label>
+              <label className="block text-sm">Номер карты
+                <input required inputMode="numeric" pattern="[0-9 ]{12,19}" className="mt-1 w-full border rounded-xl px-3 py-2" placeholder="0000 0000 0000 0000" />
+              </label>
+              <label className="block text-sm">Срок
+                <input required inputMode="numeric" pattern="[0-9/]{4,5}" className="mt-1 w-full border rounded-xl px-3 py-2" placeholder="MM/YY" />
+              </label>
+              <label className="block text-sm">CVC
+                <input required inputMode="numeric" pattern="[0-9]{3,4}" className="mt-1 w-full border rounded-xl px-3 py-2" placeholder="123" />
+              </label>
+            </div>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input required type="checkbox" />
+              <span>Согласен с офертой и политикой</span>
+            </label>
+            <button disabled={loading} type="submit" className="w-full inline-flex justify-center bg-[var(--c-primary)] text-white px-5 py-3 rounded-xl shadow">
+              {loading ? "Обработка..." : "Оплатить"}
+            </button>
+            <p className="text-xs text-[var(--c-text-2)] mt-2">Оплата через ЮKassa / CloudPayments / Stripe будет подключена на этапе интеграции</p>
+          </form>
+        );
+      }
+
+      function DiplomasPlaceholder() {
+        return (
+          <div>
+            <p className="text-sm text-[var(--c-text-2)]">Здесь будут ссылки на дипломы и свидетельства. Можно добавить изображения или PDF</p>
+            <ul className="mt-3 list-disc ms-5 text-sm text-[var(--c-text-2)]">
+              <li>Диплом №1 (заглушка)</li>
+              <li>Сертификат №2 (заглушка)</li>
+            </ul>
+          </div>
+        );
+      }
+
+      function OfferTextPlaceholder() {
+        return (
+          <div className="prose max-w-none">
+            <p>Пользовательское соглашение и публичная оферта — заглушка. Здесь будет текст документа</p>
+            <p>Подтверждая согласие, вы принимаете условия оказания информационных консультационных услуг</p>
+          </div>
+        );
+      }
+
+      function PrivacyTextPlaceholder() {
+        return (
+          <div className="prose max-w-none">
+            <p>Политика конфиденциальности — заглушка. Здесь описываем цели и состав обрабатываемых персональных данных</p>
+            <p>Контакты оператора для запросов субъектов данных будут указаны в разделе Контакты</p>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<LandingZarinaLatypova />);
+    </script>
+  </body>
+</html>
