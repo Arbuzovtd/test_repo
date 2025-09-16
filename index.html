@@ -60,11 +60,11 @@
         function track(event, payload = {}) { console.log("analytics:", event, payload); }
 
         const themeVars = {
-          "--c-primary": "#2E7D6B",
-          "--c-secondary": "#F2F6F5",
-          "--c-accent": "#D6A45E",
-          "--c-text": "#1A1A1A",
-          "--c-text-2": "#4F5B5B",
+          "--c-primary": "#2B6A5E",
+          "--c-secondary": "#F6F8F7",
+          "--c-accent": "#E7B978",
+          "--c-text": "#111111",
+          "--c-text-2": "#5C6B6B",
         };
 
         return (
@@ -129,7 +129,7 @@
           { label: "Контакты", href: "#contacts" },
         ];
         return (
-          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/5" role="banner">
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/5 shadow-sm" role="banner">
             <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
               <a href="#home" className="flex items-center gap-2" aria-label="На главную">
                 <div className="w-8 h-8 rounded-full" style={{ background: "var(--c-primary)" }} aria-hidden="true" />
@@ -142,7 +142,7 @@
                   </a>
                 ))}
               </nav>
-              <button onClick={onPrimaryCta} className="hidden md:inline-flex text-sm font-medium bg-[var(--c-primary)] text-white px-4 py-2 rounded-xl shadow focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
+              <button onClick={onPrimaryCta} className="hidden md:inline-flex text-sm font-medium bg-[var(--c-primary)] text-white px-4 py-2 rounded-xl shadow transition hover:opacity-90 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
                 Записаться
               </button>
             </div>
@@ -158,10 +158,10 @@
                 <h1 id="hero-title" className="text-3xl md:text-5xl font-semibold tracking-tight text-[var(--c-text)]">Онлайн-консультации по тревоге, депрессии и сну</h1>
                 <p className="mt-4 text-lg text-[var(--c-text-2)]">Разберем ваш запрос за 60 минут и дадим понятные рекомендации</p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <button onClick={onBook} className="inline-flex items-center justify-center bg-[var(--c-primary)] text-white px-5 py-3 rounded-xl shadow focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
+                  <button onClick={onBook} className="inline-flex items-center justify-center bg-[var(--c-primary)] text-white px-5 py-3 rounded-xl shadow transition hover:opacity-90 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
                     Записаться на консультацию
                   </button>
-                  <button onClick={onContact} className="inline-flex items-center justify-center border border-[var(--c-primary)] text-[var(--c-primary)] px-5 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
+                  <button onClick={onContact} className="inline-flex items-center justify-center border border-[var(--c-primary)] text-[var(--c-primary)] px-5 py-3 rounded-xl transition hover:bg-[var(--c-secondary)] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
                     Задать вопрос в чате
                   </button>
                 </div>
@@ -199,7 +199,7 @@
               <h2 id="problems-title" className="text-2xl md:text-3xl font-semibold">С чем работаю</h2>
               <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {items.map((i) => (
-                  <article key={i.title} className="rounded-2xl border border-black/5 p-5 bg-white shadow-sm">
+                  <article key={i.title} className="rounded-2xl border border-black/5 p-5 bg-white shadow-sm transition hover:shadow-md hover:-translate-y-0.5">
                     <h3 className="font-semibold text-lg">{i.title}</h3>
                     <p className="mt-2 text-[var(--c-text-2)] text-sm">{i.desc}</p>
                   </article>
@@ -224,7 +224,7 @@
                   <li>Простой язык и прикладные инструменты</li>
                   <li>Онлайн-формат: видео или аудио</li>
                 </ul>
-                <button onClick={onOpenDiplomas} className="mt-6 inline-flex items-center gap-2 text-sm text-[var(--c-primary)] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2 rounded px-1">
+                <button onClick={onOpenDiplomas} className="mt-6 inline-flex items-center gap-2 text-sm text-[var(--c-primary)] underline underline-offset-4 rounded px-1 focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
                   Дипломы и свидетельства
                 </button>
               </div>
@@ -239,7 +239,7 @@
             <div className="max-w-6xl mx-auto px-4 py-14">
               <h2 id="offer-title" className="text-2xl md:text-3xl font-semibold">Формат и цена</h2>
               <div className="mt-6 grid md:grid-cols-2 gap-6">
-                <article className="rounded-2xl border border-black/5 p-6 bg-white shadow-sm">
+                <article className="rounded-2xl border border-black/5 p-6 bg-white shadow-sm transition hover:shadow-md hover:-translate-y-0.5">
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="text-xl font-semibold">Онлайн-консультация</h3>
                     <span className="inline-flex items-center rounded-full px-2 py-1 text-xs bg-[var(--c-secondary)] text-[var(--c-text-2)]">60 минут</span>
@@ -254,7 +254,7 @@
                       <div className="text-sm text-[var(--c-text-2)]">Цена</div>
                       <div className="text-2xl font-semibold">Указать сумму</div>
                     </div>
-                    <button onClick={onOpenPayment} className="inline-flex bg-[var(--c-primary)] text-white px-5 py-3 rounded-xl shadow focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
+                    <button onClick={onOpenPayment} className="inline-flex bg-[var(--c-primary)] text-white px-5 py-3 rounded-xl shadow transition hover:opacity-90 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">
                       Оплатить и записаться
                     </button>
                   </div>
@@ -292,7 +292,7 @@
                 <div className="rounded-2xl border border-black/5 p-6 bg-white">
                   <h3 className="font-semibold">Виджет записи (заглушка)</h3>
                   <div className="mt-3 aspect-[4/3] rounded-xl border border-dashed grid place-items-center text-[var(--c-text-2)]">Календарь появится здесь</div>
-                  <button className="mt-4 inline-flex border border-[var(--c-primary)] text-[var(--c-primary)] px-4 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">Выбрать время</button>
+                  <button className="mt-4 inline-flex border border-[var(--c-primary)] text-[var(--c-primary)] px-4 py-2 rounded-xl transition hover:bg-[var(--c-secondary)] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--c-primary)] focus:ring-offset-2">Выбрать время</button>
                 </div>
               </div>
             </div>
@@ -307,7 +307,7 @@
               <h2 id="testimonials-title" className="text-2xl md:text-3xl font-semibold">Отзывы</h2>
               <div className="mt-6 grid md:grid-cols-3 gap-4">
                 {[1,2,3].map((n) => (
-                  <figure key={n} className="rounded-2xl border border-black/5 p-5 bg-white shadow-sm">
+                  <figure key={n} className="rounded-2xl border border-black/5 p-5 bg-white shadow-sm transition hover:shadow-md hover:-translate-y-0.5">
                     <blockquote className="text-[var(--c-text-2)] text-sm">Здесь будет отзыв клиента. Коротко и по делу</blockquote>
                     <figcaption className="mt-3 text-sm font-medium">Имя скрыто</figcaption>
                   </figure>
@@ -327,7 +327,7 @@
         ];
         return (
           <section id="faq" aria-labelledby="faq-title" className="bg-[var(--c-secondary)]">
-            <div className="max-w-6xl mx_auto px-4 py-14">
+            <div className="max-w-6xl mx-auto px-4 py-14">
               <h2 id="faq-title" className="text-2xl md:text-3xl font-semibold">Частые вопросы</h2>
               <div className="mt-6 divide-y border border-black/5 rounded-2xl bg-white">
                 {items.map((it, idx) => (
@@ -348,13 +348,13 @@
       function CtaBand({ onBook }) {
         return (
           <section aria-labelledby="cta-title">
-            <div className="max-w-6xl mx_auto px-4 py-12">
-              <div className="rounded-2xl bg-[var(--c-primary)] text-white p-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="max-w-6xl mx-auto px-4 py-12">
+              <div className="rounded-2xl bg-[var(--c-primary)] text-white p-8 flex flex-col md:flex-row items-center justify-between gap-4 shadow-lg">
                 <div>
                   <h2 id="cta-title" className="text-xl md:text-2xl font-semibold">Готовы начать</h2>
                   <p className="text-white/90 mt-1">Выберите время в календаре. Оплата займет меньше минуты</p>
                 </div>
-                <button onClick={onBook} className="inline-flex bg-white text-[var(--c-primary)] px-5 py-3 rounded-xl shadow focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[var(--c-primary)]">
+                <button onClick={onBook} className="inline-flex bg-white text-[var(--c-primary)] px-5 py-3 rounded-xl shadow transition hover:opacity-90 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[var(--c-primary)]">
                   Выбрать время
                 </button>
               </div>
@@ -396,7 +396,7 @@
       function LegalSection({ onOpen }) {
         return (
           <section aria-labelledby="legal-title">
-            <div className="max-w-6xl mx_auto px-4 py-8">
+            <div className="max-w-6xl mx-auto px-4 py-8">
               <h2 id="legal-title" className="sr-only">Юридические документы</h2>
               <div className="flex flex-wrap gap-4">
                 <button onClick={() => onOpen("offer")} className="text-sm text-[var(--c-primary)] underline">Пользовательское соглашение и оферта</button>
